@@ -1,0 +1,49 @@
+/* Styles of the charity vote pages: giving.html and giving-receipts.html. */
+
+/* Giving page: the four steps of a month. */
+.give-steps { list-style: none; padding: 0 !important; margin: 8px 0 10px !important; display: grid; gap: 12px; counter-reset: step; }
+.give-steps li {
+  counter-increment: step; position: relative; margin: 0 !important;
+  background: var(--paper); border-radius: 22px; padding: 14px 18px 14px 66px;
+}
+.give-steps li::before {
+  content: counter(step); position: absolute; left: 16px; top: 14px;
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--gold); color: var(--navy); font-family: var(--font-head); font-weight: 900; font-size: 1.15rem;
+  box-shadow: 0 3px 0 #E3A600;
+}
+.give-steps b { font-family: var(--font-head); font-weight: 900; display: block; }
+
+/* Giving page: the money example. */
+.give-example { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 1.05rem; }
+.give-example th, .give-example td { text-align: left; padding: 10px 12px; border-bottom: 2px solid #EEF0F6; }
+.give-example th { font-family: var(--font-head); font-weight: 900; }
+.give-example td:last-child, .give-example th:last-child { text-align: right; white-space: nowrap; }
+
+/* Receipts page: one card for each month, the same parts as "Past gifts" in the app. */
+.gift-month { background: var(--paper); border-radius: 26px; padding: 20px 22px 16px; margin: 14px 0 18px; }
+.gift-month__head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+.gift-month__head h2 { margin: 0 !important; }
+.gift-month__total { font-family: var(--font-head); font-weight: 900; font-size: 1.45rem; white-space: nowrap; }
+.gift-month__base { margin: 6px 0 8px; font-size: 1rem !important; color: #4A5085; font-weight: 700; }
+.gift-list { list-style: none; padding: 0 !important; margin: 0 !important; }
+.gift-list li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: baseline;
+  border-top: 2px solid #F0E6C4; padding: 12px 0 !important; margin: 0 !important;
+}
+.gift-list__name { font-family: var(--font-head); font-weight: 900; }
+.gift-list__amount { font-family: var(--font-head); font-weight: 900; text-align: right; }
+.gift-list__share { font-size: .98rem; color: #4A5085; font-weight: 700; }
+.gift-list__receipt { text-align: right; font-size: .98rem; }
+.gift-month__paid { margin: 6px 0 0 !important; font-size: .98rem !important; color: #4A5085; font-weight: 700; }
+.gift-facts { width: 100%; border-collapse: collapse; margin: 6px 0 16px; font-size: 1.05rem; }
+.gift-facts th, .gift-facts td { text-align: left; padding: 9px 12px; border-bottom: 2px solid #EEF0F6; vertical-align: top; }
+.gift-facts th { font-family: var(--font-head); font-weight: 900; width: 44%; }
+
+@media (max-width: 480px) {
+  .give-steps li { padding-left: 58px; }
+  .give-steps li::before { left: 12px; }
+  .gift-month { padding: 18px 16px 14px; }
+  .gift-facts tr { display: block; padding: 10px 0; border-bottom: 2px solid #EEF0F6; }
+  .gift-facts th, .gift-facts td { display: block; width: auto; padding: 2px 0; border: 0; }
+}

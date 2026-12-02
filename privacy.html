@@ -54,10 +54,14 @@
 <main id="main" class="doc">
   <div class="doc__bee" id="docBee" aria-hidden="true"></div>
   <h1>Privacy Policy</h1>
-  <p class="doc__date">Effective date: November 22, 2026</p>
+  <p class="doc__date">Effective date: December 2, 2026</p>
+
 
   <p>Bee Kind is made by MZ Technology Solutions LLC.</p>
   <p>This policy is for Bee Kind on iPhone, iPad and Apple Watch, and on Android phones and Wear OS watches. What is different on Android is in the part <a href="#android">Bee Kind on Android</a>.</p>
+  <p>If you vote in the monthly charity vote, or pick a charity for next month, the app sends data to a server of our own. Read <a href="#giving">The monthly charity vote</a>.</p>
+
+  <p>If you share a kind act on the map in Kindness nearby, or send a heart, the app sends data to the same server. Read <a href="#nearby">Kindness nearby</a>.</p>
 
   <h2>What the app sends to us</h2>
   <p>To make Bee Kind better, the app sends us two kinds of data. Neither has your name, and neither is linked to you.</p>
@@ -66,7 +70,7 @@
     <li>Crash and error reports: what went wrong, with the model of your device, its version of iOS or Android and the version of the app.</li>
   </ul>
   <p>To tell devices apart, the app makes a random ID on your device. It has no name, and it is not an advertising ID.</p>
-  <p>The app never sends the name of your bee, the name of a kind act that you make, or other text that you type. We do not store your IP address. Bee Kind has no account, no ads and no tracking. We do not sell this data, and no one uses it for ads.</p>
+  <p>The app never sends the name of your bee, the name of a kind act that you make, or other text that you type. With the usage counts and the crash reports, we do not store your IP address. Bee Kind has no account, no ads and no tracking. We do not sell this data, and no one uses it for ads.</p>
   <p>Two companies process this data for us in the United States: PostHog (usage counts) and Sentry (crash and error reports).</p>
   <p>To turn it off, open Bee Kind, then Settings, and turn off "Share usage data".</p>
 
@@ -77,21 +81,83 @@
 
   <h2>Payments</h2>
   <p>Apple handles all payments. We do not see your payment details. Apple tells the app only whether you have a plan.</p>
+  <p>When you vote or pick a charity for next month, the app sends the proof of your plan from Apple to our vote server. Read <a href="#giving">The monthly charity vote</a>.</p>
+
+  <h2 id="giving">The monthly charity vote</h2>
+  <p>Each month, members with a paid plan can vote on how our gift to charities is split, and pick one charity from our list for next month's vote. Read <a href="giving">how the vote works</a>. The vote is your choice. If you do not vote and do not pick, the app sends no votes, no pick, no jar count and no proof of your plan to the vote server.</p>
+  <p>The vote server is ours. Supabase runs it for us, in the United States (US East).</p>
+  <p>When you vote, the app sends:</p>
+  <ul>
+  <li>Your votes: which charities get how many of your votes.</li>
+  <li>The number of full jars that you have this month. It sets how many votes you get. The app does not send your kind acts.</li>
+  <li>The proof of your plan from the App Store or Google Play. This is the signed record of your purchase that the store gives the app.</li>
+  </ul>
+  <p>When you pick a charity for next month, the app sends which charity of our list you picked, and the proof of your plan.</p>
+  <p>The server checks the proof with the store's signature, and then it does not keep the proof. From the proof, it takes the ID of your purchase and turns it into a code with a one-way function (a salted SHA-256 hash: a secret word is added, and the result cannot be turned back into the ID). One plan always gets the same code, so that one plan has one ballot each month.</p>
+  <p>The server keeps:</p>
+  <ul>
+  <li>The code of your plan.</li>
+  <li>For each month that you vote: your votes, the number of full jars that you sent, the number of votes that you got, the store (App Store or Google Play) and the time.</li>
+  <li>For each month that you pick: the charity that you picked, the store and the time.</li>
+  </ul>
+  <p>The server does not keep your name, your email address, your device or an ID of your device, the ID of your purchase, or the proof from the store. Bee Kind still has no account.</p>
+  <p>Only we can see one ballot or one pick. The app and this website show only the totals: the share of the votes of each charity, and what each charity got. We do not sell this data, and no one uses it for ads.</p>
+  <p>To show the ballot and the past gifts, the app also asks the server for them. This request sends no votes, no jar count and no proof of your plan.</p>
+  <p>Supabase keeps standard technical logs of each request to the server, such as the IP address, for a short time, to keep the service safe. We do not put the IP address with your ballot.</p>
+  <p>We keep ballots and picks as the record of each month's gift.</p>
+
+  <h2 id="nearby">Kindness nearby: the map of kind acts</h2>
+  <p>Kindness nearby is a map of the kind acts that members share. Sharing is your choice. The first time that you log a kind act that can be shared, the app asks you. Your answer sets the "Share nearby" switch in the list of kind acts. You can change the switch at any time. While the switch is off, the app shares nothing.</p>
+  <p>Only acts for another person can be shared: "Said a kind word", "Helped someone", "Gave something", "Said thank you" and "Something else". An act for yourself and a kind act that you make are never shared.</p>
+  <p>When you share a kind act, the app sends:</p>
+  <ul>
+    <li>The kind of act, for example "Helped someone".</li>
+    <li>Your rough place: your location, rounded to about 1 km (2 decimals of latitude and longitude). The app asks your device for your location only while you use the app, and only when you share an act or tap "Show my area" on the map. On Android, the app asks only for the approximate location.</li>
+    <li>The name of your neighborhood, which your device finds from that place.</li>
+    <li>A random key that the app makes on your device the first time. It has no name, and it is not an advertising ID. It stays on this device only.</li>
+  </ul>
+  <p>The server turns the random key into a code with a salted SHA-256 hash, in the same way as the code of a plan. The server keeps:</p>
+  <ul>
+    <li>For each shared act: the kind, the neighborhood, the rough place, the code of the key and the time.</li>
+    <li>For each heart: the act, the code of the key of the person who sent it, and the time.</li>
+    <li>If you allow notifications: the push token of your device, with your shared acts only (read below).</li>
+  </ul>
+  <p>The code of the key is not the code of your plan, and the server does not keep the two together. The server does not keep your name, your email address, your exact location, your device or an ID of your device.</p>
+  <p>What other people see: each person who opens the map sees each shared act with its kind, its neighborhood, a circle of about 1 km around the rough place, and how long ago it was. An act shows on the map 2 to 6 hours after you share it, so that the map does not show where you are now. It shows for 7 days. The map never shows a name. A person can send one heart to an act. That person does not learn who did the act, and you do not learn who sent the heart.</p>
+  <p>When you open the map, the app sends the edges of the part of the map that you look at, to get the acts in it. The server does not keep them.</p>
+  <p>When a person sends a heart to your act, you get the note "Someone loved your kind act". After your first shared act, the app asks your device if it may show notifications. If you say yes, the note comes as a push notification. For this, the app sends the push token of your device to our server. The push token is an address that Apple (on iPhone and iPad) or Google (on Android) gives the app, so that a note can reach this device. It has no name.</p>
+  <p>The server keeps the push token only with the acts that you shared, never on its own. It deletes the token when the act stops showing on the map, when you tap Undo, and when you turn off notifications for Bee Kind (the app tells the server the next time that it opens). To send a note, the server gives Apple or Google the token, the title "Someone loved your kind act" and the line of the act, for example "Helped someone, Downtown". The server sends at most one note for each act, and at most 3 notes a day. Other hearts show the next time that the app opens.</p>
+  <p>Each time Bee Kind opens, it asks the server if the vote and the map are on. This request sends no data about you. Supabase keeps the same short technical logs of it as of other requests.</p>
+  <p>To take back an act that you shared, tap Undo right after you log it. The server deletes each shared act and its hearts by itself, 8 days after the act shows on the map.</p>
+
+  <h2 id="phone-check">The phone check</h2>
+  <p>To stop scripts that vote or fill the map, each vote, pick, shared act and heart carries a proof that the real Bee Kind app on a real device sent it.</p>
+  <ul>
+    <li>On iPhone and iPad, the proof comes from Apple's App Attest. The app makes a key on your device the first time, and Apple certifies the key. The server keeps the ID of the key, its public key, a count of its uses and two times. The server does not keep them together with your ballots, your shared acts or your hearts. The server deletes a key that is not used for 13 months.</li>
+    <li>On Android, the proof comes from Google Play Integrity. Google checks your device and the app, and gives a signed answer. Google's privacy policy covers what Google collects for this check. The server reads the answer, and then it does not keep it.</li>
+  </ul>
 
   <h2>Reminders</h2>
   <p>If you turn on the daily reminder or the evening nudge, your iPhone or iPad makes and shows it. It does not use a server.</p>
 
   <h2>Children</h2>
   <p>Bee Kind is for a general audience. The usage data has no name, and it is not linked to a person of any age.</p>
+  <p>A ballot and a pick have no name either.</p>
+  <p>A shared act shows only the kind of act, the neighborhood, a rough place and the time, with no name.</p>
 
   <h2>How to delete your data</h2>
   <p>To delete the kind acts on a device, delete the app from it. If iCloud is on, a copy stays in your iCloud. To delete that copy too: open the Settings app, tap your name, then tap iCloud. Tap Storage. Tap Bee Kind, then tap "Delete Data from iCloud".</p>
   <p>The usage data has no name, so we cannot find the data of one person. To stop it, turn off "Share usage data" in Bee Kind, under Settings.</p>
+  <p>Your ballots and picks have no name, so we cannot find them from an email.</p>
+  <p>To take back an act that you shared on the map, tap Undo right after you log it. After that, the act goes away by itself 8 days after it shows on the map.</p>
+  <p>To stop the notes about hearts, turn off notifications for Bee Kind in the settings of your device. The next time that the app opens, it takes the push token away from the server.</p>
 
   <h2 id="android">Bee Kind on Android</h2>
   <p>On an Android phone, your kind acts, your daily goal, your list of kind acts, your bee's name and look and your settings are saved on your phone, and on your Wear OS watch if you use it. If backup is on in Android, your phone keeps a copy in your Google Account backup and puts it back on a new phone. We cannot read it.</p>
   <p>The Android app sends the same usage counts and crash reports, with the same switch: Settings, "Share usage data".</p>
   <p>Google Play handles all payments. We do not see your payment details. Google Play tells the app only whether you have a plan.</p>
+  <p>The charity vote works the same way on Android. The proof of your plan is the purchase token that Google Play gives the app. The server asks Google Play if the token is for a plan that is still active, and turns the ID of your Google Play purchase into a code in the same way. It does not keep the token.</p>
+  <p>Kindness nearby works the same way on Android. The app asks only for the approximate location. The note about a heart comes through Google's Firebase Cloud Messaging.</p>
   <p>To delete your kind acts, delete the app from your phone. If backup is on, a copy stays in the backup of your phone in your Google Account until that backup is deleted.</p>
 
   <h2>This website</h2>
