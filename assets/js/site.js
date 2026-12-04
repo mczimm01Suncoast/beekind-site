@@ -119,9 +119,10 @@
 
   // The round parts of the crown of one plant: the middle and the size of each, as parts of the
   // size of the plant. The first one is the core. The others stand around it, each with its own
-  // size, and make the leafy edge. So a crown is one shape with bumps, not a ball.
+  // size, and make the leafy edge. So a crown is one shape with bumps, not a ball. A bush is wider
+  // and lower than a tree, as in the app.
   function crownParts(seed, tree) {
-    var wide = tree ? 1 : 1.14, tall = tree ? 1 : 0.86;
+    var wide = tree ? 1 : 1.22, tall = tree ? 1 : 0.76;
     var parts = [[0, 0, 0.72]];
     for (var k = 0; k < 7; k++) {
       var angle = (k + chance(seed, k) * 0.45) / 7 * 2 * Math.PI;
@@ -142,6 +143,70 @@
     return left ? fromEdge : width - fromEdge;
   }
 
+  // The edge of the near ground, as in the app (MeadowView.groundEdge): a curve from (0, horizon)
+  // to (width, horizon + end), with two control points. `x1` and `x2` are parts of the width, the
+  // heights are for `unit` 1. The edge rises at the left and dips at the right.
+  var GROUND_EDGE = { x1: 0.3, y1: -39, x2: 0.7, y2: 35, end: 4 };
+
+  // The height of the near grass edge at `x`, on the same curve that the near ground fills.
+  function groundY(x, w, H, u) {
+    var e = GROUND_EDGE;
+    var target = clamp(x, 0, w), low = 0, high = 1, t, q;
+    // The curve goes from the left to the right, so its place across the page grows with t.
+    for (var i = 0; i < 24; i++) {
+      t = (low + high) / 2; q = 1 - t;
+      if (3 * q * q * t * e.x1 * w + 3 * q * t * t * e.x2 * w + t * t * t * w < target) low = t; else high = t;
+    }
+    t = (low + high) / 2; q = 1 - t;
+    return H + (3 * q * q * t * e.y1 + 3 * q * t * t * e.y2 + t * t * t * e.end) * u;
+  }
+
+  // How far a crown reaches below its middle, as a part of the size of the plant.
+  function crownBottom(parts) {
+    var low = 0;
+    for (var i = 0; i < parts.length; i++) low = Math.max(low, parts[i][1] + parts[i][2]);
+    return low;
+  }
+
+  // The part of a bush, below its middle, that is always in the grass, as a part of its size.
+  // Where the near ground dips (the right side), a bush at its planned height floated above the
+  // far hill. The app has the same rule (MeadowView.bushSink).
+  var BUSH_SINK = 0.3;
+  // How much the tree of a side goes down with the bushes of that side, as a part of their drop.
+  // So the crowns of a side still overlap, and the trunk stays long enough to see.
+  var TREE_FOLLOW = 0.35;
+
+  // The middle of one plant across the page, with its distance from the edge of a wide page.
+  function plantMiddleX(index, w, size, inset) {
+    var x = PLANTS[index][0];
+    return plantX(x, w, size) + (x < 0.5 ? inset : -inset);
+  }
+
+  // The planned height of the middle of one crown, before the ground moves it.
+  function plannedY(index, H, u, hill) {
+    var p = PLANTS[index];
+    return H + (p[1] - (index % 3 === 0 ? TREE_LIFT * p[2] : 0)) * u * hill;
+  }
+
+  // How far a bush goes down from its planned height, so that its foot is in the grass.
+  function bushDrop(index, w, H, u, hill, size, inset) {
+    var lowest = groundY(plantMiddleX(index, w, size, inset), w, H, u) +
+      (BUSH_SINK - crownBottom(crownParts(index, false))) * PLANTS[index][2] * size;
+    return Math.max(0, lowest - plannedY(index, H, u, hill));
+  }
+
+  // The middle of the crown of one plant. A bush never stands higher than a place where its foot
+  // is in the grass: where the near ground dips, the bush goes down with it, and the tree of its
+  // side goes down a little too.
+  function plantMiddleY(index, w, H, u, hill, size, inset) {
+    var planned = plannedY(index, H, u, hill);
+    if (index % 3 === 0) {
+      return planned + TREE_FOLLOW * Math.max(bushDrop(index + 1, w, H, u, hill, size, inset),
+        bushDrop(index + 2, w, H, u, hill, size, inset));
+    }
+    return planned + bushDrop(index, w, H, u, hill, size, inset);
+  }
+
   function crownSvg(parts, mx, my, r, fill) {
     var out = '<g fill="' + fill + '">';
     for (var i = 0; i < parts.length; i++) {
@@ -160,16 +225,17 @@
     var p = PLANTS[index];
     var tree = index % 3 === 0;
     var r = p[2] * size;
-    var mx = plantX(p[0], w, size) + (p[0] < 0.5 ? inset : -inset);
-    var my = H + (p[1] - (tree ? TREE_LIFT * p[2] : 0)) * u * hill;
+    var mx = plantMiddleX(index, w, size, inset);
+    var my = plantMiddleY(index, w, H, u, hill, size, inset);
     var tones = LOOK.crowns[index % 3 === 1 ? 1 : 0];
     var parts = crownParts(index, tree);
     var side = sunX >= mx ? 1 : -1;
     var out = '', k;
 
     if (tree) {
-      // The trunk goes from the crown down into the grass. The grass hides its foot.
-      var footY = H + 14 * u, topY = my + r * 0.25, midY = (footY + topY) / 2;
+      // The trunk goes from the crown down into the grass. The grass hides its foot, also where
+      // the near ground dips.
+      var footY = Math.max(H + 14 * u, groundY(mx, w, H, u) + 6 * u), topY = my + r * 0.25, midY = (footY + topY) / 2;
       out += '<path fill="' + LOOK.trunk + '" d="M' + r1(mx - r * 0.21) + ' ' + r1(footY) +
         'Q' + r1(mx - r * 0.12) + ' ' + r1(midY) + ' ' + r1(mx - r * 0.12) + ' ' + r1(topY) +
         'L' + r1(mx + r * 0.12) + ' ' + r1(topY) +
@@ -369,7 +435,9 @@
       for (k = 0; k < PLANTS.length; k++) {
         s += plantSvg(k, w, H, u, hill, size, sunX, inset);
       }
-      s += '<path d="M0 ' + r1(H) + 'C' + r1(w * 0.3) + ' ' + r1(H - 39 * u) + ' ' + r1(w * 0.7) + ' ' + r1(H + 35 * u) + ' ' + w + ' ' + r1(H + 4 * u) +
+      // The near ground. Its edge is the curve of `groundY`: the plants stand on it.
+      var ge = GROUND_EDGE;
+      s += '<path d="M0 ' + r1(H) + 'C' + r1(w * ge.x1) + ' ' + r1(H + ge.y1 * u) + ' ' + r1(w * ge.x2) + ' ' + r1(H + ge.y2 * u) + ' ' + w + ' ' + r1(H + ge.end * u) +
         'L' + w + ' ' + (h + 600) + 'L0 ' + (h + 600) + 'Z" fill="url(#' + id + 'ground)"/>';
       hills.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
       hills.setAttribute('preserveAspectRatio', 'xMidYMin slice');
