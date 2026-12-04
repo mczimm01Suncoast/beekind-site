@@ -254,8 +254,10 @@ button { font: inherit; color: inherit; }
 .store--center .store__row { justify-content: center; }
 .store__row .badge { display: block; }
 /* Google's badge file has empty space around the badge (41 of 250 px on each side). The negative margin
-   keeps the file unchanged and lines the visible badge up with the 60 px App Store badge. */
-.badge--play img { height: 89.3px; margin: -14.65px; }
+   keeps the file unchanged and lines the visible badge up with the 60 px App Store badge.
+   `max-width: none`: the negative margin makes the link box narrower than the picture, and the
+   general `img { max-width: 100% }` then made the badge 13% too narrow. */
+.badge--play img { height: 89.3px; max-width: none; margin: -14.65px; }
 
 .js .rise { animation: rise .9s var(--spring) both; animation-delay: calc(var(--i, 0) * 110ms + 150ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: none; } }
@@ -287,7 +289,7 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 .tag--wait { box-shadow: 0 0 0 2.5px var(--rose), 0 3px 10px rgba(21, 27, 84, .08); }
 
 .jar-stage { position: relative; width: clamp(240px, 27vw, 350px); margin-top: 8px; }
-.jar-stage__still { display: block; width: 78%; margin: 0 auto; border-radius: 40px; }
+.jar-stage__still { display: block; width: 78%; height: auto; margin: 0 auto; }
 .jar { position: relative; width: 100%; aspect-ratio: 1140 / 1190; }
 .jar__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
 .jar__bee {
@@ -523,15 +525,10 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 }
 .shot figcaption { font-family: var(--font-head); font-weight: 800; font-size: 1.05rem; line-height: 1.25; margin-top: 18px; padding: 0 4px; text-wrap: balance; }
 
-.phone {
-  border-radius: 11.7% / 5.42%; overflow: hidden; background: var(--navy);
-  box-shadow: 0 20px 44px rgba(21, 27, 84, .24);
-  transition: transform .6s var(--spring), box-shadow .4s;
-}
+/* A phone or a watch on the page is Apple's own picture of the device, with the app screen in it
+   (tools/sitedevice.swift). Apple's rules for these pictures: as is, upright, with no shadow, no
+   crop, no motion and nothing on top. So these boxes have no edge, no tilt and no hover move. */
 .phone img { display: block; width: 100%; height: auto; -webkit-user-drag: none; user-select: none; }
-.shot:nth-child(odd) .phone { transform: rotate(-2.2deg); }
-.shot:nth-child(even) .phone { transform: rotate(2.2deg) translateY(16px); }
-.shot:hover .phone { transform: rotate(0) translateY(-8px) scale(1.03); box-shadow: 0 30px 60px rgba(21, 27, 84, .28); }
 
 /* Your bee */
 
@@ -578,17 +575,15 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
   background: radial-gradient(closest-side, #FFE48A, #FFF0B3 62%, rgba(255, 240, 179, 0));
 }
 .duo__art .phone { position: relative; width: min(290px, 68%); }
-.phone--tilt-l { transform: rotate(-4deg); }
-.phone--tilt-r { transform: rotate(4deg); }
-.duo__art:hover .phone { transform: rotate(0) scale(1.02); }
-.watch {
-  position: absolute; left: 6%; bottom: 3%; width: 31%;
-  border-radius: 24%; border: clamp(6px, .8vw, 10px) solid #171A33; background: #171A33; overflow: hidden;
-  box-shadow: 0 18px 36px rgba(21, 27, 84, .34); transform: rotate(-7deg);
-  transition: transform .6s var(--spring);
-}
-.watch img { display: block; width: 100%; height: auto; border-radius: 16%; }
-.duo__art:hover .watch { transform: rotate(-2deg) translateY(-6px); }
+/* A phone and a watch stand side by side, the watch beside the phone and not on it. Apple's rule:
+   two devices show at their true sizes to each other. The screen of an iPhone 18 Pro is 66.6 mm
+   wide, the screen of a 46 mm Apple Watch is 32.4 mm. With the two frame pictures (screen 1206 of
+   1350 pixels, and 416 of 560), the watch picture is 0.585 times as wide as the phone picture. */
+.duo__art--devices { display: flex; align-items: flex-end; justify-content: center; gap: 5%; }
+.duo__art--devices::before { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.duo__art--devices .phone { width: min(262px, 58%); }
+.watch { position: relative; width: min(153.4px, 33.95%); }
+.watch img { display: block; width: 100%; height: auto; -webkit-user-drag: none; user-select: none; }
 
 .facts { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 18px; }
 .facts li { display: flex; gap: 16px; align-items: flex-start; }
