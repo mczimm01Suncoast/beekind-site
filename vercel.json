@@ -1,4 +1,45 @@
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/get",
+      "has": [
+        { "type": "header", "key": "user-agent", "value": ".*(iPhone|iPad|iPod).*" },
+        { "type": "query", "key": "src", "value": "^(?<src>[A-Za-z0-9_-]{1,40})$" }
+      ],
+      "destination": "https://apps.apple.com/app/apple-store/id6834811811?pt=129274139&ct=:src&mt=8",
+      "statusCode": 302
+    },
+    {
+      "source": "/get",
+      "has": [
+        { "type": "header", "key": "user-agent", "value": ".*(iPhone|iPad|iPod).*" }
+      ],
+      "destination": "https://apps.apple.com/app/apple-store/id6834811811?pt=129274139&ct=bio&mt=8",
+      "statusCode": 302
+    },
+    {
+      "source": "/get",
+      "has": [
+        { "type": "header", "key": "user-agent", "value": ".*Android.*" },
+        { "type": "query", "key": "src", "value": "^(?<src>[A-Za-z0-9_-]{1,40})$" }
+      ],
+      "destination": "https://play.google.com/store/apps/details?id=com.beekind.app&referrer=utm_source%3D:src",
+      "statusCode": 302
+    },
+    {
+      "source": "/get",
+      "has": [
+        { "type": "header", "key": "user-agent", "value": ".*Android.*" }
+      ],
+      "destination": "https://play.google.com/store/apps/details?id=com.beekind.app&referrer=utm_source%3Dbio",
+      "statusCode": 302
+    },
+    {
+      "source": "/get",
+      "destination": "/",
+      "statusCode": 302
+    }
+  ]
 }
