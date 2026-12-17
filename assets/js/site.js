@@ -870,68 +870,38 @@
     seen.waves = true;
   }
 
-  // ---------- The row of phone pictures: arrows, dots, or a drag move it ----------
+  // ---------- The row of phone pictures: arrows or a drag move it ----------
 
   var strip = $('#strip');
   var stripWrap = $('#stripWrap');
   var shots = $$('.shot', strip);
-  var stripPrev = $('#stripPrev'), stripNext = $('#stripNext'), stripDots = $('#stripDots');
-  var dots = shots.map(function (shot, i) {
-    var dot = doc.createElement('button');
-    dot.type = 'button';
-    dot.className = 'strip__dot';
-    dot.setAttribute('aria-label', 'Picture ' + (i + 1) + ' of ' + shots.length);
-    dot.addEventListener('click', function () { showShot(i); });
-    stripDots.appendChild(dot);
-    return dot;
-  });
-  // On a phone one picture is in the middle of the row. On a wider screen the row starts at the
-  // left (the same widths as in the style rules).
-  var phoneRow = window.matchMedia('(max-width: 600px)');
+  var stripPrev = $('#stripPrev'), stripNext = $('#stripNext');
+  // The row starts at the left. On a phone it does not show (the style rules hide it).
   var ROW_EDGE = 28;
   // The left edge of one picture in the row.
   function shotLeft(shot) {
     return shot.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft;
   }
-  // The picture that the row shows now: on a phone the one nearest to the middle, on a wider
-  // screen the first one at the left edge.
+  // The picture that the row shows now: the first one at the left edge.
   function shotInView() {
-    var i;
-    if (!phoneRow.matches) {
-      for (i = 0; i < shots.length; i++) {
-        if (shotLeft(shots[i]) >= strip.scrollLeft + ROW_EDGE - 8) return i;
-      }
-      return shots.length - 1;
+    for (var i = 0; i < shots.length; i++) {
+      if (shotLeft(shots[i]) >= strip.scrollLeft + ROW_EDGE - 8) return i;
     }
-    var mid = strip.scrollLeft + strip.clientWidth / 2, best = 0, bestD = Infinity;
-    for (i = 0; i < shots.length; i++) {
-      var d = Math.abs(shotLeft(shots[i]) + shots[i].offsetWidth / 2 - mid);
-      if (d < bestD) { bestD = d; best = i; }
-    }
-    return best;
+    return shots.length - 1;
   }
   function showShot(i) {
     i = clamp(i, 0, shots.length - 1);
-    var left = phoneRow.matches
-      ? shotLeft(shots[i]) + shots[i].offsetWidth / 2 - strip.clientWidth / 2
-      : shotLeft(shots[i]) - ROW_EDGE;
+    var left = shotLeft(shots[i]) - ROW_EDGE;
     if (strip.scrollTo) strip.scrollTo({ left: left, behavior: reduce ? 'auto' : 'smooth' });
     else strip.scrollLeft = left;
   }
-  // The arrows show only if the row is wider than the screen. The dots show on a phone, where
-  // each picture has its own place in the row.
+  // The arrows show only if the row is wider than the screen.
   function paintStrip() {
     var max = strip.scrollWidth - strip.clientWidth;
     var scrolls = max > 4;
     stripWrap.classList.toggle('is-scroll', scrolls);
     stripPrev.hidden = !scrolls || strip.scrollLeft <= 4;
     stripNext.hidden = !scrolls || strip.scrollLeft >= max - 4;
-    stripDots.hidden = !scrolls || !phoneRow.matches;
-    var now = shotInView();
-    for (var i = 0; i < dots.length; i++) {
-      dots[i].classList.toggle('is-on', i === now);
-      if (i === now) dots[i].setAttribute('aria-current', 'true'); else dots[i].removeAttribute('aria-current');
-    }
   }
   var stripFrame = 0;
   strip.addEventListener('scroll', function () {
