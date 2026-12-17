@@ -106,6 +106,12 @@ button { font: inherit; color: inherit; }
   transition: background-color .2s, transform .3s var(--spring);
 }
 .top__nav a:hover { background: rgba(255, 255, 255, .65); transform: translateY(-1px); }
+/* A small computer screen: each link of the home page stays on one line. */
+.home .top__nav a { white-space: nowrap; }
+@media (max-width: 1120px) { .home .top__nav { gap: 0; } .home .top__nav a { font-size: .94rem; padding-inline: clamp(6px, 2.4vw - 16px, 11px); } }
+@media (min-width: 901px) { .home .brand { white-space: nowrap; } }
+/* Support is also at the end of the page. */
+@media (max-width: 1000px) { .home .top__nav a[href="support"] { display: none; } }
 
 .round-btn {
   display: inline-grid; place-items: center;
@@ -119,8 +125,10 @@ button { font: inherit; color: inherit; }
 .round-btn--white { background: #fff; box-shadow: 0 5px 0 rgba(21, 27, 84, .14); }
 .round-btn--soft { background: #EEF0F6; }
 .round-btn--soft:hover { background: #E2E5EF; }
-#soundToggle .icon--off, #soundToggle[aria-pressed="false"] .icon--on { display: none; }
-#soundToggle[aria-pressed="false"] .icon--off { display: block; }
+.round-btn[aria-pressed] .icon--off, .round-btn[aria-pressed="false"] .icon--on { display: none; }
+.round-btn[aria-pressed="false"] .icon--off { display: block; }
+/* Words for a screen reader only. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .top__tools { display: flex; align-items: center; gap: 8px; }
 .top__nav + .top__tools { margin-left: 6px; }
 .social-btn .icon { width: 20px; height: 20px; }
@@ -318,6 +326,17 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 }
 .jar__bee .bee { width: 100%; height: 100%; pointer-events: auto; cursor: pointer; }
 
+/* The pill stands in the free room between the jar and the button, so nothing moves when it comes. */
+.friends-pill {
+  display: grid; place-items: center; position: relative; z-index: 3; height: 42px; margin: -34px 0 -8px;
+  background: rgba(255, 255, 255, .9); color: var(--navy); border: 0; border-radius: 999px; padding: 0 20px 0 14px; cursor: pointer;
+  font-family: var(--font-head); font-weight: 800; font-size: 1.05rem; box-shadow: 0 5px 16px rgba(21, 27, 84, .16);
+  transition: transform .25s var(--spring), background-color .2s; animation: pop .5s var(--spring);
+}
+.friends-pill[hidden] { display: none; }
+.friends-pill:hover { background: #fff; transform: translateY(-2px); }
+.friends-pill:active { transform: scale(.96); }
+.friends-pill .icon { width: 23px; height: 23px; color: #DF3F5E; }
 .demo__actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 
 .btn {
@@ -445,7 +464,56 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 
 /* How it works */
 
-.how { padding-top: clamp(110px, 13vw, 170px); text-align: center; }
+.how { padding-top: clamp(40px, 5vw, 72px); text-align: center; }
+
+/* A very small phone: the last title stays on the page. */
+@media (max-width: 350px) { #outro-title { font-size: 1.75rem; } .btn[data-challenge] { padding-inline: 20px; } }
+
+/* The challenge: the film beside its steps. The sky of the panel goes on in the sky of the film. */
+
+.chal { padding: clamp(64px, 8vw, 112px) 0 clamp(40px, 5vw, 64px); }
+.chal__panel {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 37%); overflow: hidden;
+  width: min(1180px, calc(100% - 40px)); margin: 0 auto; border-radius: 48px;
+  background: linear-gradient(#6EC1F8, #CDEBFD);
+}
+.chal__copy { align-self: center; padding: 48px clamp(24px, 3vw, 40px) 48px clamp(32px, 6vw, 72px); }
+.chal .eyebrow { color: #123F74; }
+.chal h2 { font-size: clamp(2.1rem, 4vw, 3.3rem); margin: 6px 0 26px; }
+.chal__steps { list-style: none; margin: 0 0 34px; padding: 0; display: grid; gap: 12px; justify-items: start; }
+.chal__steps li {
+  display: flex; align-items: center; gap: 16px; border-radius: 999px; padding: 8px 26px 8px 8px;
+  background: rgba(255, 255, 255, .5); font-family: var(--font-head); font-weight: 800; font-size: clamp(1.02rem, 1.5vw, 1.2rem); line-height: 1.2;
+  transform-origin: 0 50%; transition: transform .45s var(--spring), background-color .35s, box-shadow .35s;
+}
+.chal__steps b {
+  display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%;
+  background: #FFE1E6; color: #C92F50; font-size: 1.4rem; font-weight: 900; transition: background-color .35s, color .35s;
+}
+.chal__steps .is-now { background: #fff; box-shadow: 0 10px 24px rgba(21, 27, 84, .16); transform: scale(1.06); }
+.chal__steps .is-now b, .chal__steps .is-done b { background: #FFD256; color: var(--navy); }
+.chal__steps .is-done { background: rgba(255, 255, 255, .78); }
+/* A button that copies shows its answer in its own place. */
+.chal__send, .chal__copied { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: opacity .2s; }
+.btn[data-challenge] { display: inline-grid; white-space: nowrap; }
+.chal__copied, .is-copied .chal__send { opacity: 0; }
+.is-copied .chal__copied { opacity: 1; }
+
+/* The film is 5 wide and 8 high, or as high as the steps beside it. */
+.film { position: relative; overflow: hidden; background: #4FB1F7; }
+.film::before { content: ''; display: block; padding-top: 160%; }
+.film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.film__words {
+  position: absolute; left: 12px; right: 12px; top: 5%; margin: 0; text-align: center; pointer-events: none;
+  font-family: var(--font-head); font-weight: 900; font-size: clamp(1.45rem, 2.7vw, 2.15rem); line-height: 1.1; letter-spacing: -.015em;
+}
+.film__words span { display: block; }
+.film__words.is-new { animation: pop .5s var(--spring); }
+.film__buttons { position: absolute; right: 18px; bottom: 18px; display: flex; gap: 10px; }
+.film__buttons .round-btn { width: 50px; height: 50px; }
+.film__pause, .film.is-playing .film__play { display: none; }
+.film.is-playing .film__pause { display: block; }
+
 .steps {
   list-style: none; margin: clamp(34px, 5vw, 60px) 0 0; padding: 0;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 30px);
@@ -836,6 +904,17 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
   .doc h1 { padding-right: 70px; }
   .top .top__tools { margin-left: auto; }
   .text-page .social-btn { display: none; }
+  /* The film comes first, then its steps. */
+  .chal__panel { grid-template-columns: minmax(0, 1fr); width: min(560px, calc(100% - 16px)); border-radius: 32px; }
+  .film { order: -1; }
+  /* The bee sits at the right of the title below, so the buttons are at the left. */
+  .film__buttons { right: auto; left: 18px; }
+  .film__words { font-size: clamp(1.7rem, 8vw, 2.4rem); }
+  .chal__copy { padding: 30px 16px 36px; text-align: center; }
+  .chal__steps { gap: 10px; justify-items: stretch; max-width: 400px; margin-inline: auto; }
+  .chal__steps li { text-align: left; padding-right: 16px; transform-origin: 50% 50%; }
+  .chal__steps .is-now { transform: scale(1.03); }
+  .chal__steps b { width: 44px; height: 44px; font-size: 1.2rem; }
   .hero__inner { grid-template-columns: minmax(0, 1fr); gap: 34px; padding-top: 96px; padding-bottom: 46px; text-align: center; }
   .hero__copy { display: flex; flex-direction: column; align-items: center; }
   .store { align-items: center; }

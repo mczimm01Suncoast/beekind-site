@@ -47,6 +47,8 @@
   <symbol id="i-again" viewBox="0 0 24 24"><path d="M5.200 12a6.800 6.800 0 1 0 2.200-5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><path d="M4.200 3.800v4.600h4.600" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M4 9.500h3.200L12 5.600v12.800l-4.800-3.900H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"/><path d="M15.500 9a4.300 4.300 0 0 1 0 6M18.200 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9.500h3.200L12 5.600v12.800l-4.800-3.900H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"/><path d="M16 9.500l5 5M21 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.900v14.200c0 1 1.100 1.600 1.900 1l10.500-7.100a1.200 1.200 0 0 0 0-2L8.900 3.900c-.8-.6-1.900 0-1.900 1Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5.500" y="4" width="4.600" height="16" rx="1.600"/><rect x="13.900" y="4" width="4.600" height="16" rx="1.600"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.500 12.500l4.200 4.200 8.800-9.400" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-widget" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="7.500" height="7.500" rx="2.200"/><rect x="13" y="3.500" width="7.500" height="7.500" rx="2.200"/><rect x="3.500" y="13" width="17" height="7.500" rx="2.200"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7.500 10V7.800a4.500 4.500 0 0 1 9 0V10h.700A1.800 1.800 0 0 1 19 11.800v6.900a1.800 1.800 0 0 1-1.800 1.800H6.800A1.800 1.800 0 0 1 5 18.700v-6.900A1.800 1.800 0 0 1 6.800 10Zm2.200 0h4.600V7.800a2.300 2.300 0 0 0-4.600 0Z"/></symbol>
@@ -65,6 +67,7 @@
     <span>Bee Kind</span>
   </a>
   <nav class="top__nav" aria-label="Main">
+    <a href="#challenge">The challenge</a>
     <a href="#how">How it works</a>
     <a href="#spread">Spread kindness</a>
     <a href="#bee">Your bee</a>
@@ -92,10 +95,10 @@
         <div class="pills rise" style="--i:0">
           <p class="pill">For iPhone, iPad, Android and watches</p>
           <a class="pill pill--give" href="#giving"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>50% to charity</a>
-          <a class="pill pill--new" href="#spread"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>New: Kindness nearby</a>
+          <a class="pill pill--new" href="#challenge"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>Challenge 3 friends</a>
         </div>
         <h1 id="hero-title" class="rise" style="--i:1">Fill a honey jar with <span class="hl">kind&nbsp;acts</span></h1>
-        <p class="lede rise" style="--i:2">Bee Kind is a fun, cute way to be kind on purpose, and to spread it. Each kind act adds honey to your jar. Fill the jar, and your bee throws a party.</p>
+        <p class="lede rise" style="--i:2">Bee Kind is a fun, cute way to be kind on purpose, and to spread it. Do 1 kind act. Then challenge 3 friends to do 1 too.</p>
         <div class="store rise" style="--i:3">
           <p class="appname"><img src="assets/img/app-icon.webp" width="52" height="52" alt=""><span>Bee Kind: Spread Kindness</span></p>
           <div class="store__row">
@@ -120,6 +123,10 @@
         <div class="jar-stage" id="jarStage">
           <noscript><img class="jar-stage__still" src="assets/img/iphone-home.webp" width="672" height="1374" alt="The Bee Kind home screen: a bee in a full honey jar, in a meadow with flowers"></noscript>
         </div>
+        <button class="friends-pill" id="friendsPill" type="button" data-challenge hidden>
+          <span class="chal__send"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>Challenge friends</span>
+          <span class="chal__copied" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg>Copied</span>
+        </button>
         <div class="demo__actions">
           <button class="btn btn--gold btn--big" id="addAct" type="button">
             <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Kind act
@@ -132,9 +139,44 @@
     </div>
   </section>
 
+  <!-- ===== The challenge: the film, and a button that sends it on ===== -->
+  <section class="band band--cream chal" id="challenge" aria-labelledby="challenge-title">
+    <svg class="edge edge--grass" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1440v38c-180 46-420 52-720 22S180 30 0 62Z"/></svg>
+    <div class="chal__panel">
+      <div class="chal__copy">
+        <p class="eyebrow reveal">Challenge friends</p>
+        <h2 id="challenge-title" class="reveal"><span class="nb">It starts with</span> <span class="nb">1 kind act</span></h2>
+        <ol class="chal__steps reveal">
+          <li><b>1</b><span>You do 1 kind act</span></li>
+          <li><b>3</b><span>You challenge 3 friends</span></li>
+          <li><b>9</b><span>They each challenge 3 more</span></li>
+          <li><b>27</b><span>Then kindness is everywhere</span></li>
+        </ol>
+        <button class="btn btn--gold btn--big" type="button" data-challenge>
+          <span class="chal__send"><svg class="icon" aria-hidden="true"><use href="#i-bubble"/></svg>Challenge a friend</span>
+          <span class="chal__copied" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg>Challenge copied</span>
+        </button>
+        <span class="sr-only" id="challengeSays" role="status"></span>
+      </div>
+      <div class="film" id="film" role="group" aria-label="Film: 1 bee does a kind act and flowers open. Then there are 4 bees, then 13, and then 40, with a bear and a bunny in a meadow full of flowers.">
+        <video data-src="assets/video/challenge.mp4" poster="assets/img/challenge-film.webp" width="720" height="1280" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <p class="film__words" aria-hidden="true">1 kind act</p>
+        <div class="film__buttons">
+          <button class="round-btn round-btn--white" id="filmPlay" type="button" aria-label="Play the film">
+            <svg class="icon film__pause" aria-hidden="true"><use href="#i-pause"/></svg>
+            <svg class="icon film__play" aria-hidden="true"><use href="#i-play"/></svg>
+          </button>
+          <button class="round-btn round-btn--white" id="filmSound" type="button" aria-pressed="false" aria-label="Sound of the film">
+            <svg class="icon icon--on" aria-hidden="true"><use href="#i-sound-on"/></svg>
+            <svg class="icon icon--off" aria-hidden="true"><use href="#i-sound-off"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== How it works ===== -->
   <section class="band band--cream how" id="how" aria-labelledby="how-title">
-    <svg class="edge edge--grass" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1440v38c-180 46-420 52-720 22S180 30 0 62Z"/></svg>
     <div class="wrap">
       <p class="eyebrow reveal">How it works</p>
       <h2 id="how-title" class="reveal"><span class="nb">One kind act.</span> <span class="nb">Two taps.</span><br>A little more honey.</h2>
@@ -335,7 +377,7 @@
   <section class="outro" aria-labelledby="outro-title">
     <div class="scene" data-scene="outro" aria-hidden="true"></div>
     <div class="wrap outro__inner">
-      <h2 id="outro-title" class="reveal">One kind act is a good start</h2>
+      <h2 id="outro-title" class="reveal"><span class="nb">Start it.</span> <span class="nb">Challenge 3 friends.</span></h2>
       <div class="store store--center reveal">
         <p class="appname"><img src="assets/img/app-icon.webp" width="52" height="52" alt=""><span>Bee Kind: Spread Kindness</span></p>
         <div class="store__row">
@@ -388,5 +430,6 @@
 <script src="assets/js/bee.js" defer></script>
 <script src="assets/js/jar.js" defer></script>
 <script src="assets/js/site.js" defer></script>
+<script src="assets/js/challenge.js" defer></script>
 </body>
 </html>

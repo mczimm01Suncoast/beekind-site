@@ -322,6 +322,8 @@
   var countBig = $('#countBig'), countSmall = $('#countSmall');
   // As in the app, one tag shows only while the jar waits for one act for someone else.
   var tagWait = $('#tagWait');
+  // As in the app, a full jar asks for a challenge (assets/js/challenge.js sends it).
+  var friendsPill = $('#friendsPill');
   var addButton = $('#addAct'), againButton = $('#startAgain');
   var sheet = $('#actSheet');
 
@@ -341,6 +343,7 @@
     // Each kind act opens flowers in the meadow, as in the app.
     heroScene.setBloom(levelNow());
     againButton.hidden = !full;
+    friendsPill.hidden = !full;
     if (pop && !reduce) {
       countBig.classList.remove('is-pop');
       void countBig.offsetWidth;
