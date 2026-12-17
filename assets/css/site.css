@@ -578,7 +578,7 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
    Mid-size screen: the row starts at the left, the last picture in view is cut at the edge, and
    two arrows move the row by one picture.
    Phone and upright tablet: no row (Matt, 2026-12-17). The parts below it show the same pictures,
-   and the bear of the row stands in the part "Your bee". */
+   and the bear of the row stands in the part "Your character". */
 .strip-wrap { position: relative; }
 .strip {
   display: flex; gap: clamp(16px, 2.6vw, 34px);
@@ -614,7 +614,7 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
    crop, no motion and nothing on top. So these boxes have no edge, no tilt and no hover move. */
 .phone img { display: block; width: 100%; height: auto; -webkit-user-drag: none; user-select: none; }
 
-/* Your bee */
+/* Your character */
 
 .band--sky {
   background: linear-gradient(#BCE8FF, #E3F6FF);
