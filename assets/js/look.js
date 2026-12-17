@@ -13,6 +13,7 @@
 (function () {
   'use strict';
 
+  var BASE = ((document.currentScript && document.currentScript.src) || '').replace(/assets\/js\/look\.js.*$/, '');
   var SEASONS = ['spring', 'summer', 'autumn', 'winter'];
   var TIMES = ['morning', 'day', 'evening', 'night'];
 
@@ -84,6 +85,14 @@
     // The light of the time of day on the land: a color, and how much of it.
     var light = { day: [0xFFFFFF, 0], morning: [0xFFE9C8, 0.07], evening: [0x202840, 0.10], night: [0x0E5CAF, 0.30] }[time];
     function lit(c) { return mix(c, light[0], light[1]); }
+    function rgb(c) { return (c >> 16 & 0xFF) + ',' + (c >> 8 & 0xFF) + ',' + (c & 0xFF); }
+    // The color at the low edge of the land picture of the season: the page goes on with it.
+    var low = hex(lit({ summer: 0x90A650, spring: 0x98A756, autumn: 0xA1863E, winter: 0xD2D1DB }[season]));
+    // The color that changes the yellow of the felt sun of a day into the color of the sun now.
+    function over(now, day) {
+      function part(shift) { return Math.min(255, Math.round(255 * (now >> shift & 0xFF) / (day >> shift & 0xFF))); }
+      return hex((part(16) << 16) | (part(8) << 8) | part(0));
+    }
 
     var sky, sun, glow, cloud;
     if (time === 'day') {
@@ -125,10 +134,13 @@
       // Single leaves that show in a crown in autumn.
       crownLeaves: season === 'autumn' ? [hex(lit(0xF6BE3E)), hex(lit(0xC23F26)), hex(lit(0xF39A3C))] : [],
       blossom: '#FFB3D4',
-      ground: [hex(lit(land.ground[0])), hex(lit(land.ground[1]))],
+      ground: [low, low],
+      // The light of the time of day, as a thin color over the land.
+      light: light[1] ? 'rgba(' + rgb(light[0]) + ',' + light[1] + ')' : '',
+      sunTint: time === 'day' ? '' : over(sun, 0xFFD83D),
       tuft: hex(lit(land.tuft)),
-      // The dark shape under the jar: green on grass, blue-grey on snow.
-      shade: hex(lit({ summer: 0x5CB24B, spring: 0x69BD55, autumn: 0x8FAE45, winter: 0xC3D5EA }[season])),
+      // The soft shadow under the jar: dark green on grass, brown in autumn, blue-grey on snow.
+      shade: { summer: '33,64,18', spring: '33,64,18', autumn: '61,46,13', winter: '102,128,173' }[season],
       stem: hex(lit(0x4DAF4A)),
       petal: hex(lit(land.petal)),
       flowers: season === 'spring' || season === 'summer',
@@ -170,8 +182,66 @@
   var theme = document.querySelector('meta[name="theme-color"]');
   if (theme) theme.setAttribute('content', colors.sky[0]);
 
+  /**
+   * The land of felt: the hills, the trees and the grass, one picture for each season. On a wide
+   * page the picture is there more than one time, side by side. Each second one is turned over, so
+   * two of them fit where they meet. This is how the app does it (PlushMeadowView.swift).
+   */
+  function land(host) {
+    var box = document.createElement('div');
+    box.className = 'land';
+    host.appendChild(box);
+    // All copies are in one canvas. With one element for each copy, a thin line shows where two of them meet.
+    var canvas = document.createElement('canvas');
+    canvas.className = 'land__picture';
+    var low = document.createElement('div');
+    low.className = 'land__low';
+    box.appendChild(low);
+    box.appendChild(canvas);
+    var img = new Image();
+    var me = { el: box, hills: 0 };
+    var copies = [], size = { w: 0, h: 0 };
+    function draw() {
+      if (!img.naturalWidth || !size.w) return;
+      var d = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(size.w * d);
+      canvas.height = Math.round(size.h * d);
+      var ctx = canvas.getContext('2d');
+      copies.forEach(function (c) {
+        var x = Math.round(c.left * d), w = Math.round((c.left + c.width) * d) - x;
+        ctx.save();
+        ctx.translate(c.mirror ? x + w : x, 0);
+        ctx.scale(c.mirror ? -1 : 1, 1);
+        // One dot more at each side: the edge of a picture is never half clear.
+        ctx.drawImage(img, -1, 0, w + 2, canvas.height);
+        ctx.restore();
+      });
+      if (colors.light) {
+        ctx.globalCompositeOperation = 'source-atop';
+        ctx.fillStyle = colors.light;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    img.onload = draw;
+    img.src = BASE + 'assets/img/plush/land_' + look.season + '.webp';
+    /** `horizon` is the height of the grass edge in the host. Returns the place of each copy. */
+    me.layout = function (w, h, horizon) {
+      var count = w > 760 ? Math.max(2, Math.round(w / 560)) : 1;
+      var width = w / count, tall = Math.round(width * 425 / 402), top = Math.round(horizon - width * 99.5 / 402);
+      copies = [];
+      for (var i = 0; i < count; i++) copies.push({ left: i * width, top: top, width: width, mirror: i % 2 === 1 });
+      size = { w: w, h: tall };
+      canvas.style.cssText = 'top:' + top + 'px;width:' + w + 'px;height:' + tall + 'px';
+      low.style.top = Math.round(horizon + tall * 0.3) + 'px';
+      me.hills = width * 99.5 / 402;
+      draw();
+      return copies;
+    };
+    return me;
+  }
+
   window.BeeKindLook = {
-    look: look, colors: colors,
+    look: look, colors: colors, land: land,
     // For a test: the rules, with no page.
     lookAt: lookAt, isSouth: isSouth, palette: palette, mix: mix, hex: hex
   };

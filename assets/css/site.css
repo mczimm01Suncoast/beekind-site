@@ -94,7 +94,7 @@ button { font: inherit; color: inherit; }
   text-decoration: none; font-synthesis-weight: none;
 }
 .brand img {
-  width: 44px; height: 44px; border-radius: 23%;
+  flex: none; width: 44px; height: 44px; border-radius: 23%;
   box-shadow: 0 4px 12px rgba(21, 27, 84, .22);
   transition: transform .5s var(--spring);
 }
@@ -129,13 +129,26 @@ button { font: inherit; color: inherit; }
 
 .scene { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
 .scene__sky { position: absolute; inset: 0; }
-.scene__hills { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.land { position: absolute; inset: 0; }
+.land__picture, .land__low { position: absolute; }
+/* The low edge of the picture goes over into the color of the page below it. */
+.land__picture { left: 0; display: block; max-width: none; -webkit-mask-image: linear-gradient(#000 72%, transparent 99%); mask-image: linear-gradient(#000 72%, transparent 99%); }
+.land__low { left: 0; right: 0; bottom: 0; background: var(--grass); }
+.land::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: linear-gradient(transparent, var(--grass) 92%); }
+/* A picture of felt, with the light of the time of day on it. */
+.lit { position: relative; isolation: isolate; }
+.lit img { display: block; width: 100%; height: auto; }
+.lit__tint { position: absolute; inset: 0; mix-blend-mode: multiply; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 
 .sun { position: absolute; left: var(--sx, 80%); top: var(--sy, 20%); width: var(--sun, 200px); height: var(--sun, 200px); translate: -50% -50%; }
-.sun svg { width: 100%; height: 100%; overflow: visible; display: block; }
-.sun__glow { transform-origin: 0 0; animation: sun-glow 9s ease-in-out infinite alternate; }
-.sun__rays { transform-origin: 0 0; animation: sun-turn 105s linear infinite; }
-@keyframes sun-glow { from { transform: scale(.92); opacity: .82; } to { transform: scale(1.08); opacity: 1; } }
+.sun__glow {
+  position: absolute; inset: 6%; border-radius: 50%; opacity: .9;
+  background: radial-gradient(closest-side, var(--glow) 18%, transparent);
+  animation: sun-glow 9s ease-in-out infinite alternate;
+}
+.sun__disc { position: absolute; left: 21.7%; top: 21.7%; width: 56.6%; }
+.sun__rays { animation: sun-turn 105s linear infinite; }
+@keyframes sun-glow { from { transform: scale(.92); opacity: calc(.62 * var(--strong, 1)); } to { transform: scale(1.08); opacity: calc(.8 * var(--strong, 1)); } }
 @keyframes sun-turn { to { transform: rotate(360deg); } }
 
 .cloud {
@@ -154,9 +167,10 @@ button { font: inherit; color: inherit; }
   position: absolute; translate: -50% -100%; transform-origin: 50% 100%;
   animation: plant-sway var(--sd, 3.4s) ease-in-out infinite alternate; animation-delay: var(--delay, 0s);
 }
-.plant svg { display: block; overflow: visible; }
-@keyframes plant-sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
-.plant--still { animation: none; }
+/* A flower pops open when a kind act opens it. */
+.plant img { display: block; width: auto; transform: scale(0); transform-origin: 50% 100%; transition: transform .5s var(--spring); }
+.plant.is-open img { transform: none; }
+@keyframes plant-sway { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
 
 /* The look by season and by time of day (assets/js/look.js sets the colors). */
 .scene__stars { position: absolute; inset: 0; }
@@ -175,7 +189,7 @@ button { font: inherit; color: inherit; }
 .fall--still { animation: none; }
 .fall__sway { animation: fall-sway 12.6s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
 .fall__bit { display: block; border-radius: 50%; }
-.fall__bit--leaf { rotate: var(--turn, 0deg); animation: leaf-turn 18s linear infinite; }
+.fall__bit--leaf { display: block; height: auto; rotate: var(--turn, 0deg); animation: leaf-turn 18s linear infinite; }
 .fall--still .fall__bit--leaf { animation: none; }
 @keyframes fall-down {
   0% { transform: translateY(var(--y0, 0px)); opacity: 0; }
@@ -248,6 +262,12 @@ button { font: inherit; color: inherit; }
 }
 .appname img { width: 52px; height: 52px; flex: none; border-radius: 23%; box-shadow: 0 4px 12px rgba(21, 27, 84, .22); }
 .doc .appname { margin: 6px 0 20px; }
+/* On a wide page these words stand over the hills: a white glass card keeps them easy to read. */
+@media (min-width: 901px) {
+  .hero .lede, .hero .appname { background: rgba(255, 255, 255, .74); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .hero .lede { border-radius: 24px; padding: 14px 20px; width: fit-content; margin-bottom: 18px; }
+  .hero .appname { border-radius: 20px; padding: 6px 20px 6px 6px; }
+}
 .badge { display: inline-block; line-height: 0; }
 .badge img { display: block; height: 60px; width: auto; }
 .store__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
@@ -291,9 +311,9 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 .jar-stage { position: relative; width: clamp(240px, 27vw, 350px); margin-top: 8px; }
 .jar-stage__still { display: block; width: 78%; height: auto; margin: 0 auto; }
 .jar { position: relative; width: 100%; aspect-ratio: 1140 / 1190; }
-.jar__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+.jar__layer { position: absolute; display: block; pointer-events: none; }
 .jar__bee {
-  position: absolute; left: 0; top: 0; width: 58.772%; aspect-ratio: 1;
+  position: absolute; left: 0; top: 0; width: 42.316%; aspect-ratio: 1;
   transform-origin: 55.83% 105.58%; will-change: transform;
 }
 .jar__bee .bee { width: 100%; height: 100%; pointer-events: auto; cursor: pointer; }
@@ -306,9 +326,18 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
   border: 0; border-radius: 999px; cursor: pointer; text-decoration: none;
   transition: transform .18s var(--ease), box-shadow .18s var(--ease), filter .2s;
 }
-.btn--gold { background: var(--gold); color: var(--navy); box-shadow: 0 7px 0 #E3A600, 0 18px 30px rgba(120, 80, 0, .22); }
-.btn--gold:hover { transform: translateY(-2px); box-shadow: 0 9px 0 #E3A600, 0 22px 34px rgba(120, 80, 0, .24); filter: brightness(1.04); }
-.btn--gold:active { transform: translateY(5px); box-shadow: 0 2px 0 #E3A600, 0 8px 14px rgba(120, 80, 0, .2); }
+/* The honey button of the app: a warm color that gets deeper, a light edge, a shine on the top half and a soft shadow. */
+.btn--gold {
+  position: relative; isolation: isolate; color: var(--navy);
+  background: linear-gradient(#FFE07C, #FCC531 48%, #F5A90F);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 238, 176, .75), 0 10px 22px rgba(140, 88, 0, .30), 0 2px 5px rgba(140, 88, 0, .22);
+}
+.btn--gold::before {
+  content: ""; position: absolute; z-index: -1; left: 3%; right: 3%; top: 6%; height: 44%; border-radius: 999px;
+  background: linear-gradient(rgba(255, 255, 255, .62), rgba(255, 255, 255, .04));
+}
+.btn--gold:hover { transform: translateY(-2px); filter: brightness(1.04); box-shadow: inset 0 0 0 1.5px rgba(255, 238, 176, .85), 0 15px 28px rgba(140, 88, 0, .32), 0 3px 6px rgba(140, 88, 0, .22); }
+.btn--gold:active { transform: translateY(2px) scale(.98); filter: brightness(.97); box-shadow: inset 0 0 0 1.5px rgba(255, 238, 176, .6), 0 4px 10px rgba(140, 88, 0, .28); }
 .btn--big { font-size: 1.3rem; padding: 17px 40px; min-width: min(280px, 72vw); }
 .btn .icon { width: 1.1em; height: 1.1em; }
 
@@ -316,9 +345,9 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 
 .bee { position: relative; }
 .bee--head { aspect-ratio: 840 / 1040; }
-.bee__layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
-.bee__wings { position: absolute; inset: 0; }
-.bee__wing { transform-origin: 34.1667% 55%; }
+.bee__layer { position: absolute; inset: 0; transform-origin: 0 0; }
+.bee__part { position: absolute; display: block; max-width: none; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.bee__hat { filter: drop-shadow(-1px 2px 2px rgba(92, 51, 10, .3)); }
 
 .flyer {
   position: fixed; left: 0; top: 0; z-index: 60;
@@ -360,7 +389,7 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 .sheet {
   border: 0; padding: 14px 16px 18px; margin: auto;
   width: min(410px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
-  border-radius: 34px; background: #fff; color: var(--navy);
+  border-radius: 34px; background: linear-gradient(#F1F6FB, #F3F6EE); color: var(--navy);
   box-shadow: 0 30px 80px rgba(21, 27, 84, .4);
 }
 .sheet::backdrop { background: rgba(21, 27, 84, .42); }
@@ -376,18 +405,18 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 .acts { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
 .act {
   display: flex; align-items: center; gap: 14px; width: 100%;
-  background: var(--cream); border: 0; border-radius: 999px; padding: 9px 20px 9px 9px;
+  background: #fff; border: 0; border-radius: 999px; padding: 9px 20px 9px 9px; box-shadow: 0 3px 12px rgba(21, 27, 84, .07);
   font-family: var(--font-head); font-weight: 800; font-size: 1.12rem; text-align: left; cursor: pointer;
   transition: transform .2s var(--spring), background-color .15s;
 }
-.act:hover { background: #FFE78F; transform: translateX(4px); }
+.act:hover { background: #FFF4CF; transform: translateX(4px); }
 .act:active { transform: scale(.97); }
 .act__tag {
   display: inline-grid; place-items: center; flex: none;
-  width: 42px; height: 42px; border-radius: 50%; background: var(--rose); color: #fff;
+  width: 42px; height: 42px; border-radius: 50%; background: #FFE1E6; color: #DF3F5E;
 }
 .act__tag .icon { width: 23px; height: 23px; }
-.act__tag--me { background: var(--gold); color: var(--navy); }
+.act__tag--me { background: #FFEDB0; color: #B97A00; }
 
 @media (max-width: 560px) {
   .sheet { margin-bottom: 12px; }
@@ -438,12 +467,12 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 
 .float-tag {
   position: absolute; display: grid; place-items: center;
-  width: 56px; height: 56px; border-radius: 50%; background: var(--rose); color: #fff;
+  width: 56px; height: 56px; border-radius: 50%; background: #FFE1E6; color: #DF3F5E;
   box-shadow: 0 8px 16px rgba(21, 27, 84, .16);
   animation: float 4.4s ease-in-out infinite alternate;
 }
 .float-tag .icon { width: 30px; height: 30px; }
-.float-tag--me { background: var(--gold); color: var(--navy); }
+.float-tag--me { background: #FFEDB0; color: #B97A00; }
 .float-tag--1 { left: 12%; top: 16%; animation-delay: -1s; }
 .float-tag--2 { left: 42%; top: 34%; width: 74px; height: 74px; animation-delay: -2.4s; }
 .float-tag--2 .icon { width: 40px; height: 40px; }
@@ -455,20 +484,21 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 .step__art--tap { display: grid; align-content: center; gap: 9px; padding: 0 22px; }
 .mini-row {
   display: flex; align-items: center; gap: 12px;
-  background: var(--cream); border-radius: 999px; padding: 7px 16px 7px 7px;
+  background: #fff; border-radius: 999px; padding: 7px 16px 7px 7px;
   font-family: var(--font-head); font-weight: 800; font-size: 1rem; white-space: nowrap;
 }
 .mini-row .act__tag { width: 34px; height: 34px; }
 .mini-row .act__tag .icon { width: 19px; height: 19px; }
 .mini-row--press { animation: press 3.2s var(--ease) infinite; }
 @keyframes press {
-  0%, 55%, 100% { transform: scale(1); background: var(--cream); box-shadow: none; }
-  64% { transform: scale(.95); background: var(--gold); box-shadow: 0 0 0 0 rgba(255, 213, 61, .8); }
-  78% { transform: scale(1.03); background: var(--gold); box-shadow: 0 0 0 14px rgba(255, 213, 61, 0); }
+  0%, 55%, 100% { transform: scale(1); background: #fff; box-shadow: none; }
+  64% { transform: scale(.95); background: #FFE79A; box-shadow: 0 0 0 0 rgba(255, 213, 61, .8); }
+  78% { transform: scale(1.03); background: #FFE79A; box-shadow: 0 0 0 14px rgba(255, 213, 61, 0); }
 }
 
-.step__art--jar { display: grid; place-items: center; background: linear-gradient(#A9DFFD, #D9F3FF 58%, #86D466 58%, #7ACB5C); }
+.step__art--jar { display: grid; place-items: center; background: linear-gradient(var(--sky-1), var(--sky-2) 62%); }
 .step__art--jar .jar { width: 150px; margin-top: 8px; }
+.step__art--jar .land::after { display: none; }
 
 /* The screens */
 
@@ -711,6 +741,10 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 .foot__nav a:hover { background: #fff; transform: translateY(-3px); }
 .foot__copy { margin: 16px 0 0; font-size: .95rem; font-weight: 700; color: #123A12; }
 .foot__legal { margin: 8px auto 0; max-width: 46em; font-size: .78rem; font-weight: 600; line-height: 1.45; color: rgba(18, 58, 18, .78); }
+/* At the end of the home page these words stand on the grass: a white glass card keeps them easy to read. */
+.foot__card { width: fit-content; max-width: 46em; margin: 18px auto 0; padding: 12px 22px 14px; border-radius: 22px; background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.foot__card .foot__copy { margin: 0; color: var(--navy); }
+.foot__card .foot__legal { color: #3B4276; }
 .follow { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; }
 .follow__link {
   display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 22px 0 18px;
@@ -796,7 +830,7 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
 @media (max-width: 900px) {
   .top__nav { display: none; }
   .top__nav--pages { display: flex; gap: 0; }
-  .top__nav--pages a { padding: 8px 10px; font-size: .95rem; }
+  .top__nav--pages a { padding: 8px clamp(6px, 2.4vw, 10px); font-size: .95rem; }
   .text-page .brand span { display: none; }
   .doc__bee { width: 96px; height: 96px; top: -70px; }
   .doc h1 { padding-right: 70px; }
@@ -844,6 +878,12 @@ html.settled .rise, html.settled .hero__demo, html.settled .hl { animation: none
   .pledge__heart b { font-size: 1.02rem; }
   .pledge h3 { font-size: 1.2rem; }
   .pledge p:not(.pledge__soon) { font-size: .98rem; }
+}
+
+/* The smallest phones: the four page names fit beside the icon. */
+@media (max-width: 360px) {
+  .text-page .top { gap: 2px; padding-inline: 12px; }
+  .top__nav--pages a { padding: 8px 6px; font-size: .84rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,6 +9,25 @@
   var host = document.getElementById('docBee') || document.getElementById('lostBee');
   if (!host) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // The land and the clouds of felt, in place of the flat ones of the page.
+  var hill = document.querySelector('.page-top__hill, .lost__hill');
+  if (hill && window.BeeKindLook) {
+    var scene = document.createElement('div');
+    scene.className = 'scene';
+    scene.setAttribute('aria-hidden', 'true');
+    hill.parentNode.insertBefore(scene, hill);
+    hill.style.display = 'none';
+    var land = window.BeeKindLook.land(scene);
+    var fit = function () {
+      land.layout(scene.clientWidth, scene.clientHeight, scene.clientHeight - (hill.classList.contains('lost__hill') ? 150 : 84));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    Array.prototype.forEach.call(document.querySelectorAll('.cloud'), function (cloud, i) {
+      cloud.innerHTML = '<div class="cloud__bob"><div class="lit"><img src="' + BK.plush + 'cloud_' + i % 3 + '.webp" alt=""></div></div>';
+    });
+  }
   var bee = BK.createBee({ mode: 'flying' });
   host.appendChild(bee.el);
   if (reduce) return;
@@ -44,9 +63,9 @@
     p.eyeOpen = bu < 1 ? Math.abs(Math.cos(bu * Math.PI)) : 1;
     p.happy = happy;
     p.armRaise = happy * 0.9;
-    p.antL = Math.sin(t * 1.5) * 3.5 + happy * Math.sin(t * 34) * 9;
-    p.antR = Math.sin(t * 1.3 + 1.4) * 3.5 + happy * Math.sin(t * 34) * 9;
-    p.foot = Math.sin(t * 1.9) * 5 + happy * Math.sin(t * 26) * 8;
+    p.antL = Math.sin(t * 1.5) * 3.5 + happy * Math.sin(t * 21) * 4;
+    p.antR = Math.sin(t * 1.3 + 1.4) * 3.5 + happy * Math.sin(t * 21) * 4;
+    p.foot = Math.sin(t * 1.9) * 5 + happy * Math.sin(t * 21) * 3;
     p.breathe = Math.sin(t * 1.4);
     bee.apply();
     window.requestAnimationFrame(frame);
